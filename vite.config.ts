@@ -4,6 +4,8 @@ export default defineConfig({
   nitro: false,
   tanstackStart: {
     server: { entry: "server" },
-    spa: { enabled: true },
+    // Setiap halaman dibuat jadi HTML utuh saat build. Route baru harus didaftarkan di sini.
+    prerender: { enabled: true, crawlLinks: false, failOnError: true },
+    pages: [{ path: "/" }, { path: "/katalog" }],
   },
 });
