@@ -1,5 +1,5 @@
-export const WA_PHONE_DISPLAY = "+62 812-1277-4735";
-export const WA_LINK = "https://wa.me/6281212774735";
+export const WA_PHONE_DISPLAY = "+62 811-1528-500";
+export const WA_LINK = "https://wa.me/628111528500";
 export const CATALOG_PDF_LINK = "/katalog-maharasa.pdf";
 export const MAPS_LINK = "https://maps.app.goo.gl/rQXTLXFBsGU6dDyz5";
 export const INSTAGRAM_LINK = "https://www.instagram.com/maharasaalfa99/";

@@ -3,6 +3,7 @@ import martabakLumpia from "@/assets/katalog/martabak-lumpia.jpg";
 import gemblong from "@/assets/katalog/gemblong.jpg";
 import dadarGulung from "@/assets/katalog/dadar-gulung.jpg";
 import nagasari from "@/assets/katalog/nagasari.jpg";
+import serabi from "@/assets/katalog/serabi.jpg";
 import singkongThailand from "@/assets/katalog/singkong-thailand.jpg";
 import bikaAmbon from "@/assets/katalog/bika-ambon.jpg";
 import kueku from "@/assets/katalog/kueku.jpg";
@@ -350,7 +351,7 @@ export const KATALOG: Kue[] = [
   { id: "lopis-isi-2", nama: "Lopis Isi 2", harga: 8000, kelompok: "kue-basah" },
   { id: "klepon-isi-3", nama: "Klepon Isi 3", harga: 2500, kelompok: "kue-basah" },
   { id: "klepon-spesial-isi-4", nama: "Klepon Spesial Isi 4", harga: 5000, kelompok: "kue-basah" },
-  { id: "serabi-solo", nama: "Serabi Solo", harga: 3000, kelompok: "kue-basah" },
+  { id: "serabi-solo", nama: "Serabi Solo", harga: 3000, kelompok: "kue-basah", foto: serabi },
   { id: "serabi-kuah-isi-2", nama: "Serabi Kuah Isi 2", harga: 8000, kelompok: "kue-basah" },
   {
     id: "bolu-gula-merah-manado",
@@ -469,3 +470,8 @@ export const KATALOG: Kue[] = [
   { id: "bakpau-srikaya", nama: "Bakpau Srikaya", harga: 6500, kelompok: "roti-donat" },
   { id: "bakpau-daging-ayam", nama: "Bakpau Daging Ayam", harga: 7500, kelompok: "roti-donat" },
 ];
+
+/** Semua kue yang ada fotonya, kue basah lebih dulu. */
+export const KUE_BERFOTO = KATALOG.filter(berfoto).sort(
+  (a, b) => Number(b.kelompok === "kue-basah") - Number(a.kelompok === "kue-basah"),
+);

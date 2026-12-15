@@ -12,8 +12,12 @@ import {
   Clock,
   Instagram,
 } from "lucide-react";
+import { useState } from "react";
 
-import { FotoKue, Harga } from "@/components/foto-kue";
+import { Harga, PopupFoto, TombolFoto } from "@/components/foto-kue";
+import { HeaderSitus } from "@/components/header-situs";
+import { GojekIcon, GrabIcon, ShopeeIcon } from "@/components/ikon-aplikasi";
+import { WaMengambang } from "@/components/wa-mengambang";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { berfoto, KATALOG } from "@/data/katalog";
 import {
@@ -24,9 +28,12 @@ import {
   WA_PHONE_DISPLAY,
   waLink,
 } from "@/lib/kontak";
-import { ALAMAT, DATA_TOKO, jsonLd, seoHalaman } from "@/lib/situs";
-import logo from "@/assets/maharasa-alfa99.webp";
-import heroImg from "@/assets/hero-kue.jpg";
+import { ALAMAT, DATA_TOKO, JAM_BUKA, jsonLd, seoHalaman } from "@/lib/situs";
+import bikaAmbon from "@/assets/katalog/bika-ambon.jpg";
+import kueku from "@/assets/katalog/kueku.jpg";
+import nagasari from "@/assets/katalog/nagasari.jpg";
+import brownies from "@/assets/hero/brownies.jpg";
+import dadarGulung from "@/assets/hero/dadar-gulung.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,30 +53,6 @@ const GOFOOD_LINK =
 const GRABFOOD_LINK = "https://r.grab.com/g/2-1-6-CZEWLNBJE8M2HA";
 const SHOPEEFOOD_LINK =
   "https://shopee.co.id/universal-link/now-food/shop/37235?deep_and_deferred=1&shareChannel=whatsapp";
-
-function GrabIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm3.5 14.5c-1 0-1.8-.5-2.3-1.2-.5.4-1.2.7-2 .7-1.7 0-3-1.2-3-2.9 0-1.5 1-2.7 2.4-2.9V9c0-1.7 1.4-3 3.1-3 1.5 0 2.8 1 3.1 2.4l-1.5.4c-.2-.7-.8-1.2-1.6-1.2-.9 0-1.6.7-1.6 1.6v1.2c1.4.3 2.4 1.5 2.4 2.9 0 .4-.1.8-.2 1.1.2.2.5.3.8.3.5 0 .9-.3 1.1-.7l1.3.8c-.5.9-1.4 1.7-2 1.7zm-4.3-2c.8 0 1.4-.6 1.4-1.4 0-.8-.6-1.4-1.4-1.4-.8 0-1.4.6-1.4 1.4 0 .8.6 1.4 1.4 1.4z" />
-    </svg>
-  );
-}
-
-function GoFoodIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
-    </svg>
-  );
-}
-
-function ShopeeIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 1.5c-2.485 0-4.5 2.015-4.5 4.5v.5h-4l1 14a3 3 0 0 0 3 2.75h9a3 3 0 0 0 3-2.75l1-14h-4V6c0-2.485-2.015-4.5-4.5-4.5zm0 1.5c1.657 0 3 1.343 3 3v.5h-6V6c0-1.657 1.343-3 3-3zm-.25 6.5c2.071 0 3.75 1.343 3.75 3 0 .414-.336.75-.75.75s-.75-.336-.75-.75c0-.69-.96-1.5-2.25-1.5s-2.25.81-2.25 1.5c0 .69.96 1.5 2.25 1.5 2.071 0 3.75 1.343 3.75 3s-1.679 3-3.75 3c-2.071 0-3.75-1.343-3.75-3 0-.414.336-.75.75-.75s.75.336.75.75c0 .69.96 1.5 2.25 1.5s2.25-.81 2.25-1.5c0-.69-.96-1.5-2.25-1.5-2.071 0-3.75-1.343-3.75-3s1.679-3 3.75-3z" />
-    </svg>
-  );
-}
 
 const services = [
   {
@@ -101,6 +84,8 @@ const KUE_PILIHAN = [
   "gemblong-asli-bogor",
   "bika-ambon-bulat",
   "singkong-thailand",
+  "serabi-solo",
+  "smoke-beef-mayo-spesial",
 ];
 const menu = KATALOG.filter(berfoto)
   .filter((k) => KUE_PILIHAN.includes(k.id))
@@ -114,7 +99,7 @@ const orderChannels = [
     color: "bg-whatsapp text-whatsapp-foreground",
   },
   { name: "GrabFood", Icon: GrabIcon, href: GRABFOOD_LINK, color: "bg-[#00B14F] text-white" },
-  { name: "GoFood", Icon: GoFoodIcon, href: GOFOOD_LINK, color: "bg-[#E53935] text-white" },
+  { name: "GoFood", Icon: GojekIcon, href: GOFOOD_LINK, color: "bg-[#E53935] text-white" },
   {
     name: "ShopeeFood",
     Icon: ShopeeIcon,
@@ -123,30 +108,21 @@ const orderChannels = [
   },
 ];
 
+const HERO_KECIL = [
+  { foto: kueku, nama: "Kueku" },
+  { foto: bikaAmbon, nama: "Bika ambon" },
+  { foto: nagasari, nama: "Nagasari" },
+  { foto: brownies, nama: "Brownies" },
+];
+
 function Landing() {
+  const [galeri, setGaleri] = useState<number | null>(null);
+
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* HERO */}
       <section className="relative overflow-hidden bg-grain">
-        <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:pt-7">
-          <div className="flex items-center gap-2">
-            <img
-              src={logo}
-              alt="Maharasa by Alfa 99"
-              width={320}
-              height={266}
-              className="h-16 w-auto sm:h-24"
-            />
-          </div>
-          <a
-            href={WA_LINK}
-            target="_blank"
-            rel="noreferrer"
-            className="hidden items-center gap-2 rounded-full bg-whatsapp px-4 py-2 text-sm font-semibold text-whatsapp-foreground shadow-sm transition hover:opacity-90 sm:inline-flex"
-          >
-            <WhatsAppIcon className="h-4 w-4" /> WhatsApp
-          </a>
-        </header>
+        <HeaderSitus halaman="beranda" />
 
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 sm:pb-24 sm:pt-14 lg:grid-cols-2 lg:gap-12">
           <div className="animate-fade-up">
@@ -206,26 +182,36 @@ function Landing() {
             </div>
           </div>
 
-          <div className="relative animate-fade-up">
-            <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-primary/15 via-gold/20 to-transparent blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
+          {/* Susunan kue dalam kotak, memakai foto dari Maharasa */}
+          <div className="grid animate-fade-up grid-cols-3 gap-2 rounded-3xl bg-card p-2 shadow-xl shadow-primary/10 sm:gap-3 sm:p-3">
+            <img
+              src={dadarGulung}
+              alt="Dadar gulung warna-warni dalam kotak"
+              width={720}
+              height={720}
+              fetchPriority="high"
+              className="col-span-2 row-span-2 aspect-square h-full w-full rounded-2xl object-cover"
+            />
+            {HERO_KECIL.map((k) => (
               <img
-                src={heroImg}
-                alt="Aneka kue tradisional Maharasa"
-                width={1280}
-                height={1280}
-                className="aspect-square w-full object-cover"
+                key={k.nama}
+                src={k.foto}
+                alt={k.nama}
+                width={480}
+                height={480}
+                className="aspect-square w-full rounded-2xl object-cover"
               />
-            </div>
-            <div className="absolute -bottom-4 left-4 hidden rounded-2xl border border-border bg-card px-4 py-3 shadow-xl sm:flex sm:items-center sm:gap-3">
-              <div className="rounded-full bg-primary/10 p-2 text-primary">
-                <Cake className="h-5 w-5" />
-              </div>
-              <div className="text-sm">
-                <div className="font-semibold">Mulai Rp 1.500</div>
-                <div className="text-muted-foreground">per buah</div>
-              </div>
-            </div>
+            ))}
+            <Link
+              to="/katalog"
+              className="flex aspect-square flex-col justify-end rounded-2xl bg-primary p-3 text-primary-foreground transition-colors hover:bg-primary/90 sm:p-4"
+            >
+              <span className="text-xs sm:text-sm">Mulai</span>
+              <span className="whitespace-nowrap font-serif text-lg leading-tight sm:text-2xl">
+                Rp 1.500
+              </span>
+              <span className="text-xs sm:text-sm">per buah</span>
+            </Link>
           </div>
         </div>
       </section>
@@ -247,32 +233,85 @@ function Landing() {
         </div>
       </section>
 
-      {/* TENTANG */}
-      <section id="tentang" className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
-        <div className="text-center">
-          <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
-            Toko kue Nusantara dari Modernland, Tangerang
-          </h2>
+      {/* MENU UNGGULAN */}
+      <section id="menu" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+        <div className="flex flex-col items-center text-center">
+          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Kue pilihan Maharasa</h2>
+          <p className="mt-3 max-w-lg text-balance text-muted-foreground">
+            Dibuat fresh setiap hari. Klik fotonya, lalu geser untuk melihat yang lain.
+          </p>
         </div>
-        <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          <p>
-            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
-            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
-            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
-          </p>
-          <p>
-            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
-            menyiapkan pesanan untuk kantor dan acara keluarga.
-          </p>
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+          {menu.map((m, i) => (
+            <article
+              key={m.id}
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
+            >
+              <TombolFoto kue={m} className="aspect-square w-full" onClick={() => setGaleri(i)} />
+              <div className="p-4">
+                <h3 className="font-serif text-base leading-snug sm:text-lg">{m.nama}</h3>
+                <div className="mt-1 font-semibold text-primary">
+                  <Harga kue={m} />
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+        <PopupFoto
+          daftar={menu}
+          mulai={galeri}
+          tutup={() => setGaleri(null)}
+          aksi={() => (
+            <Link
+              to="/katalog"
+              className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
+            >
+              Pesan di katalog
+            </Link>
+          )}
+        />
+      </section>
+
+      {/* CATALOG CTA */}
+      <section className="px-5 pb-16 sm:pb-24">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-espresso px-6 py-12 text-cream shadow-xl sm:px-12 sm:py-16">
+          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
+          <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
+          <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="mt-3 font-serif text-3xl text-cream sm:text-4xl">
+                {KATALOG.length} kue, lengkap dengan harganya
+              </h2>
+              <p className="mt-3 text-cream/70">
+                Pilih kue dan jumlahnya. Rincian pesanannya langsung tersusun di WhatsApp.
+              </p>
+            </div>
+            <div className="flex w-full shrink-0 flex-col gap-3 sm:w-auto">
+              <Link
+                to="/katalog"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-lg transition hover:-translate-y-0.5"
+              >
+                <BookOpen className="h-5 w-5" /> Pilih kue sekarang
+              </Link>
+              <a
+                href={WA_LINK}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-base font-semibold text-whatsapp-foreground"
+              >
+                <WhatsAppIcon className="h-5 w-5" /> Tanya lewat WhatsApp
+              </a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* LAYANAN */}
-      <section id="layanan" className="bg-white/60">
+      <section id="acara" className="bg-white/60">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="text-center">
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Pesan untuk acara</h2>
-            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
+            <p className="mx-auto mt-3 max-w-lg text-balance text-muted-foreground">
               Kirim tanggal, jumlah orang, dan budgetnya lewat WhatsApp. Kami bantu susun menunya.
             </p>
           </div>
@@ -299,69 +338,28 @@ function Landing() {
         </div>
       </section>
 
-      {/* MENU UNGGULAN */}
-      <section id="menu" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
-        <div className="flex flex-col items-center text-center">
-          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Kue pilihan Maharasa</h2>
-          <p className="mt-3 max-w-lg text-muted-foreground">
-            Dibuat fresh setiap hari. Klik fotonya untuk memperbesar.
+      {/* TENTANG */}
+      <section id="tentang" className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
+        <div className="text-center">
+          <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
+            Toko kue Nusantara dari Modernland, Tangerang
+          </h2>
+        </div>
+        <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p>
+            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
+            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
+            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
           </p>
-        </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
-          {menu.map((m) => (
-            <article
-              key={m.id}
-              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
-            >
-              <FotoKue
-                kue={m}
-                className="aspect-square w-full"
-                aksi={
-                  <Link
-                    to="/katalog"
-                    className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
-                  >
-                    Pesan di katalog
-                  </Link>
-                }
-              />
-              <div className="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5">
-                <h3 className="font-serif text-base sm:text-lg">{m.nama}</h3>
-                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:text-sm">
-                  <Harga kue={m} />
-                </span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      {/* CATALOG CTA */}
-      <section className="px-5 pb-16 sm:pb-24">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-espresso px-6 py-12 text-cream shadow-xl sm:px-12 sm:py-16">
-          <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
-          <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
-          <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="mt-3 font-serif text-3xl text-cream sm:text-4xl">
-                {KATALOG.length} kue, lengkap dengan harganya
-              </h2>
-              <p className="mt-3 text-cream/70">
-                Pilih kue dan jumlahnya. Rincian pesanannya langsung tersusun di WhatsApp.
-              </p>
-            </div>
-            <Link
-              to="/katalog"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-lg transition hover:-translate-y-0.5"
-            >
-              <BookOpen className="h-5 w-5" /> Pilih kue sekarang
-            </Link>
-          </div>
+          <p>
+            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
+            menyiapkan pesanan untuk kantor dan acara keluarga.
+          </p>
         </div>
       </section>
 
       {/* CARA PESAN */}
-      <section id="pesan" className="mx-auto max-w-6xl px-5 pb-20 sm:pb-28">
+      <section id="pesan" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-20 sm:pb-28">
         <div className="text-center">
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Mau pesan lewat mana?</h2>
           <p className="mt-3 text-muted-foreground">
@@ -409,7 +407,7 @@ function Landing() {
             </div>
             <div className="flex items-start gap-3">
               <Clock className="mt-0.5 h-4 w-4 text-gold" />
-              <span>Buka 06.00 WIB</span>
+              <span>{JAM_BUKA}</span>
             </div>
             <div className="flex items-start gap-3">
               <MessageCircle className="mt-0.5 h-4 w-4 text-gold" />
@@ -455,16 +453,7 @@ function Landing() {
         </div>
       </footer>
 
-      {/* Floating WhatsApp */}
-      <a
-        href={WA_LINK}
-        target="_blank"
-        rel="noreferrer"
-        aria-label="Pesan via WhatsApp"
-        className="fixed bottom-5 right-5 z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-2xl shadow-whatsapp/40 transition hover:scale-110"
-      >
-        <WhatsAppIcon className="h-7 w-7" />
-      </a>
+      <WaMengambang />
     </main>
   );
 }

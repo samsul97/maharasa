@@ -3,6 +3,7 @@ import { INSTAGRAM_LINK, MAPS_LINK, WA_PHONE_DISPLAY } from "./kontak";
 // maharasa.co dialihkan ke www, jadi www yang dipakai sebagai alamat utama.
 export const SITE_URL = "https://www.maharasa.co";
 export const NAMA_SITUS = "Maharasa by Alfa 99";
+export const JAM_BUKA = "Buka setiap hari, 06.00–20.00 WIB";
 export const ALAMAT = "Modern Town Market Blok KG 01, Jl. Hartono Raya, Kota Tangerang";
 
 /** Judul, deskripsi, canonical, dan data share untuk satu halaman. */
@@ -38,7 +39,7 @@ export function jsonLd(data: object) {
 }
 
 // Rating sengaja tidak dimasukkan: Google tidak menerima ulasan yang ditampilkan bisnis
-// tentang dirinya sendiri. Jam tutup belum diketahui, jadi jam buka juga belum ditulis.
+// tentang dirinya sendiri.
 export const DATA_TOKO = {
   "@context": "https://schema.org",
   "@graph": [
@@ -61,6 +62,12 @@ export const DATA_TOKO = {
         addressCountry: "ID",
       },
       geo: { "@type": "GeoCoordinates", latitude: -6.1951158, longitude: 106.636739 },
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        opens: "06:00",
+        closes: "20:00",
+      },
       hasMap: MAPS_LINK,
       hasMenu: `${SITE_URL}/katalog`,
       sameAs: [INSTAGRAM_LINK],

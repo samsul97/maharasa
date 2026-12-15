@@ -20,11 +20,11 @@ const vite = await createServer({
   appType: "custom",
   resolve: { alias: { "@": join(akar, "src") } },
 });
-const { KATALOG, KELOMPOK, berfoto } = await vite.ssrLoadModule("/src/data/katalog.ts");
+const { KATALOG, KELOMPOK, KUE_BERFOTO: foto } = await vite.ssrLoadModule("/src/data/katalog.ts");
 const { formatRupiah } = await vite.ssrLoadModule("/src/lib/pesanan.ts");
 const { WA_LINK, WA_PHONE_DISPLAY, INSTAGRAM_LINK, MAPS_LINK } =
   await vite.ssrLoadModule("/src/lib/kontak.ts");
-const { SITE_URL, ALAMAT } = await vite.ssrLoadModule("/src/lib/situs.ts");
+const { SITE_URL, ALAMAT, JAM_BUKA } = await vite.ssrLoadModule("/src/lib/situs.ts");
 await vite.close();
 
 const aman = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -32,10 +32,6 @@ const berkas = (p) => pathToFileURL(join(akar, p)).href;
 // Spasi tanpa putus supaya "Rp" tidak terpisah dari angkanya.
 const rupiah = (n) => formatRupiah(n).replace(" ", "\u00a0");
 const harga = (k) => rupiah(k.harga) + (k.satuan ? ` / ${k.satuan}` : "");
-// Kue basah tampil lebih dulu di halaman foto.
-const foto = KATALOG.filter(berfoto).sort(
-  (a, b) => (b.kelompok === "kue-basah") - (a.kelompok === "kue-basah"),
-);
 const termurah = Math.min(...KATALOG.map((k) => k.harga));
 
 const kartu = (k) => `<figure><img src="${berkas(k.foto)}" alt="${aman(k.nama)}">
@@ -47,6 +43,12 @@ const daftar = KELOMPOK.map(
       .map((k) => `<li><span>${aman(k.nama)}</span><i></i><b>${harga(k)}</b></li>`)
       .join("")}</ul></section>`,
 ).join("");
+
+// Mengisi kotak kosong di baris terakhir halaman foto.
+const sisa =
+  foto.length % 3
+    ? `<div class="sisa"><strong>${KATALOG.length - foto.length}</strong><span>kue lainnya ada di daftar harga</span></div>`
+    : "";
 
 const layanan = [
   ["Catering", "Masakan tradisional untuk acara keluarga dan kantor"],
@@ -89,12 +91,12 @@ figcaption { margin-top: 2.2mm } figcaption b, figcaption span { display: block 
 .harga li { display: flex; align-items: baseline; padding: 1.15mm 0; break-inside: avoid; font-size: 9.6pt }
 .harga li i { flex: 1; min-width: 4mm; margin: 0 1.5mm; border-bottom: .3mm dotted #b9a397 }
 .harga li b { white-space: nowrap }
-.akhir { break-inside: avoid; background: #fbf5ec; border-radius: 4mm; padding: 7mm 9mm 7mm; margin-top: 2mm }
+.akhir { break-inside: avoid; background: #fbf5ec; border-radius: 4mm; padding: 6mm 9mm; margin-top: 0 }
 .akhir h2 { font-size: 20pt }
-.akhir dl { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 9mm; margin: 4mm 0 5mm }
+.akhir dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 9mm; margin: 3mm 0 4mm }
 .akhir dt { font-weight: 700 } .akhir dd { color: #6b5249 }
 .wa { display: inline-block; background: #1f7a45; color: #fff; text-decoration: none; font-weight: 700; padding: 3.2mm 6mm; border-radius: 99mm }
-.kontak { margin-top: 4mm; line-height: 1.6 }
+.kontak { margin-top: 3mm; line-height: 1.5 }
 </style></head><body>
 <div class="sampul"><div class="atas"><img class="logo" src="${berkas("src/assets/maharasa_alfa99-transparan.png")}" alt="Maharasa by Alfa 99">
 <h1>Katalog Kue</h1><p>${KATALOG.length} kue tradisional, dibuat fresh setiap hari. Mulai ${rupiah(termurah)}.</p></div>
@@ -104,12 +106,12 @@ figcaption { margin-top: 2.2mm } figcaption b, figcaption span { display: block 
   .join("")}</div>
 <div class="bawah"><a href="${WA_LINK}">WhatsApp ${WA_PHONE_DISPLAY}</a><a href="${SITE_URL}/katalog">www.maharasa.co</a></div></div>
 <div class="foto"><h1 class="judul">Intip dulu kuenya</h1><p class="ket">Harga per buah, kecuali tertulis lain.</p>
-<div class="kisi">${foto.map(kartu).join("")}<div class="sisa"><strong>${KATALOG.length - foto.length}</strong><span>kue lainnya ada di daftar harga</span></div></div></div>
+<div class="kisi">${foto.map(kartu).join("")}${sisa}</div></div>
 <div class="harga"><h1 class="judul">Daftar harga</h1><p class="ket">Harga per buah, kecuali tertulis lain. Harga bisa berubah, kami konfirmasi saat Anda memesan.</p>${daftar}</div>
 <div class="akhir"><h2>Pesan untuk acara</h2><dl>${layanan.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
 <a class="wa" href="${WA_LINK}">Pesan lewat WhatsApp ${WA_PHONE_DISPLAY}</a>
 <div class="kontak">Pilih kue dan hitung totalnya di <a href="${SITE_URL}/katalog">www.maharasa.co/katalog</a><br>
-Instagram <a href="${INSTAGRAM_LINK}">@maharasaalfa99</a><br><a href="${MAPS_LINK}">${ALAMAT}</a></div></div>
+Instagram <a href="${INSTAGRAM_LINK}">@maharasaalfa99</a><br><a href="${MAPS_LINK}">${ALAMAT}</a><br>${JAM_BUKA}</div></div>
 </body></html>`;
 
 const sementara = mkdtempSync(join(tmpdir(), "katalog-"));

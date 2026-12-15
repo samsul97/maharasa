@@ -1,21 +1,16 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, FileText, Minus, Plus, Search, X } from "lucide-react";
+import { createFileRoute } from "@tanstack/react-router";
+import { FileDown, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import logo from "@/assets/maharasa-alfa99.webp";
-import { FotoKue, Harga } from "@/components/foto-kue";
+import { AturJumlah } from "@/components/atur-jumlah";
+import { Harga, PopupFoto, TombolFoto } from "@/components/foto-kue";
+import { HeaderSitus } from "@/components/header-situs";
+import { RincianPesanan } from "@/components/rincian-pesanan";
+import { WaMengambang } from "@/components/wa-mengambang";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { berfoto, KATALOG, KELOMPOK, type KelompokId, type Kue } from "@/data/katalog";
-import { CATALOG_PDF_LINK, pesanKonsultasi, WA_LINK, waLink } from "@/lib/kontak";
-import {
-  bacaPesanan,
-  batasiJumlah,
-  cariKue,
-  formatRupiah,
-  type Pesanan,
-  pesanWa,
-  ringkas,
-} from "@/lib/pesanan";
+import { berfoto, KATALOG, KELOMPOK, KUE_BERFOTO, type KueBerfoto } from "@/data/katalog";
+import { CATALOG_PDF_LINK, pesanKonsultasi, waLink } from "@/lib/kontak";
+import { bacaPesanan, batasiJumlah, cariKue, type Pesanan } from "@/lib/pesanan";
 import { DATA_KATALOG, jsonLd, seoHalaman } from "@/lib/situs";
 
 export const Route = createFileRoute("/katalog")({
@@ -33,7 +28,8 @@ export const Route = createFileRoute("/katalog")({
 
 const KUNCI_SIMPAN = "maharasa-pesanan";
 const LAYANAN = ["Catering", "Snack Box", "Kue Tampah Nusantara", "Tumpeng Nusantara"];
-const KUE_BERFOTO = KATALOG.filter(berfoto);
+const FOTO = "foto";
+const BAGIAN = [{ id: FOTO, nama: "Foto kue" }, ...KELOMPOK];
 
 /** Pesanan disimpan di browser supaya tidak hilang saat halaman dimuat ulang. */
 function usePesanan() {
@@ -64,19 +60,83 @@ function usePesanan() {
   return { pesanan, ubah, kosongkan: () => setPesanan({}) };
 }
 
+/** Menandai bagian yang sedang dilihat, dan menggulir ke bagian yang dipilih. */
+function useBagianAktif(nonaktif: boolean) {
+  const [aktif, setAktif] = useState<string>(FOTO);
+  const bar = useRef<HTMLDivElement>(null);
+  const deretan = useRef<HTMLDivElement>(null);
+  // Selama menggulir karena klik, sorotan tidak ikut berpindah-pindah.
+  const terkunci = useRef(false);
+
+  useEffect(() => {
+    if (nonaktif) return;
+    const hitung = () => {
+      if (terkunci.current) return;
+      // Menjelang dasar halaman batasnya diturunkan, supaya kelompok terakhir yang pendek
+      // tetap kebagian giliran walau tidak sampai ke atas layar.
+      const sisa = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      const batas =
+        (bar.current?.getBoundingClientRect().bottom ?? 0) +
+        48 +
+        Math.max(0, window.innerHeight / 2 - sisa);
+      let kini: string = FOTO;
+      for (const { id } of BAGIAN) {
+        const atas = document.getElementById(id)?.getBoundingClientRect().top;
+        if (atas !== undefined && atas <= batas) kini = id;
+      }
+      setAktif(kini);
+    };
+    const lepas = () => {
+      terkunci.current = false;
+    };
+    hitung();
+    window.addEventListener("scroll", hitung, { passive: true });
+    window.addEventListener("wheel", lepas, { passive: true });
+    window.addEventListener("touchmove", lepas, { passive: true });
+    window.addEventListener("scrollend", lepas);
+    return () => {
+      window.removeEventListener("scroll", hitung);
+      window.removeEventListener("wheel", lepas);
+      window.removeEventListener("touchmove", lepas);
+      window.removeEventListener("scrollend", lepas);
+    };
+  }, [nonaktif]);
+
+  // Badge yang aktif selalu terlihat walau deretannya lebih lebar dari layar.
+  useEffect(() => {
+    const d = deretan.current;
+    const badge = d?.querySelector<HTMLElement>("[aria-current]");
+    if (!d || !badge) return;
+    const a = d.getBoundingClientRect();
+    const b = badge.getBoundingClientRect();
+    d.scrollBy({ left: b.left - a.left - (a.width - b.width) / 2, behavior: "smooth" });
+  }, [aktif, nonaktif]);
+
+  const keBagian = (id: string) => {
+    setAktif(id);
+    terkunci.current = true;
+    // Safari lama tidak punya "scrollend".
+    window.setTimeout(() => (terkunci.current = false), 1200);
+    // Tunggu daftar lengkap tampil lagi kalau sebelumnya sedang mencari.
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView()),
+    );
+  };
+
+  return { aktif, bar, deretan, keBagian };
+}
+
 function Katalog() {
   const { pesanan, ubah, kosongkan } = usePesanan();
   const [kataKunci, setKataKunci] = useState("");
-  const [kelompok, setKelompok] = useState<KelompokId | null>(null);
-
+  const [galeri, setGaleri] = useState<{ daftar: KueBerfoto[]; mulai: number } | null>(null);
+  const mencari = kataKunci.trim() !== "";
+  const { aktif, bar, deretan, keBagian } = useBagianAktif(mencari);
   const awalDaftar = useRef<HTMLDivElement>(null);
-  const saringan = `${kelompok}|${kataKunci}`;
-  const saringanTerakhir = useRef(saringan);
 
-  // Daftar memendek saat disaring: kembali ke awal supaya hasilnya terlihat.
+  // Daftar memendek saat mencari: kembali ke awal supaya hasilnya terlihat.
   useEffect(() => {
-    if (saringanTerakhir.current === saringan) return;
-    saringanTerakhir.current = saringan;
+    if (kataKunci.trim() === "") return;
     const keAwal = () => {
       const atas = awalDaftar.current?.getBoundingClientRect().top ?? 0;
       if (atas < 0) window.scrollTo({ top: window.scrollY + atas, behavior: "instant" });
@@ -85,49 +145,43 @@ function Katalog() {
     // Ulangi sekali: animasi gulir yang masih berjalan bisa menimpa posisi di atas.
     const tunda = window.setTimeout(keAwal, 120);
     return () => window.clearTimeout(tunda);
-  }, [saringan]);
+  }, [kataKunci]);
 
-  const ringkasan = ringkas(pesanan, KATALOG);
-  const mencari = kataKunci.trim() !== "";
+  const adaPesanan = Object.values(pesanan).some((n) => n > 0);
   const hasil = cariKue(KATALOG, kataKunci);
-  // Saat mencari, seluruh katalog ikut dicari supaya hasil tidak tersembunyi oleh filter.
-  const tampil = KELOMPOK.filter((g) => mencari || !kelompok || g.id === kelompok)
-    .map((g) => ({ ...g, kue: hasil.filter((k) => k.kelompok === g.id) }))
-    .filter((g) => g.kue.length > 0);
-
-  const pilihKelompok = (id: KelompokId | null) => {
-    setKelompok(id);
-    setKataKunci("");
-  };
+  const tampil = KELOMPOK.map((g) => ({
+    ...g,
+    kue: hasil.filter((k) => k.kelompok === g.id),
+  })).filter((g) => g.kue.length > 0);
+  const atur = (k: KueBerfoto) => (
+    <AturJumlah key={k.id} kue={k} jumlah={pesanan[k.id] ?? 0} ubah={ubah} />
+  );
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:pt-7">
-        <Link to="/" aria-label="Maharasa, kembali ke beranda">
-          <img
-            src={logo}
-            alt="Maharasa by Alfa 99"
-            width={320}
-            height={266}
-            className="h-16 w-auto sm:h-20"
-          />
-        </Link>
-        <Link
-          to="/"
-          className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline"
-        >
-          <ArrowLeft className="h-4 w-4" /> Beranda
-        </Link>
-      </header>
+      <HeaderSitus halaman="katalog" />
 
-      <main className={`mx-auto max-w-6xl px-5 pt-8 ${ringkasan.jumlah ? "pb-36" : "pb-20"}`}>
-        <h1 className="font-serif text-4xl sm:text-5xl">Katalog Kue</h1>
-        <p className="mt-3 max-w-xl text-muted-foreground">
-          Pilih kue dan jumlahnya, lalu kirim ke WhatsApp. Stok dan ongkirnya kami kabari di chat.
-        </p>
+      <main className={`mx-auto max-w-6xl px-5 pt-8 ${adaPesanan ? "pb-36" : "pb-20"}`}>
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-serif text-4xl sm:text-5xl">Katalog Kue</h1>
+            <p className="mt-3 max-w-xl text-muted-foreground">
+              Pilih kue dan jumlahnya, lalu kirim ke WhatsApp. Stok dan ongkirnya kami kabari di
+              chat.
+            </p>
+          </div>
+          <a
+            href={CATALOG_PDF_LINK}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-gold px-6 font-semibold text-gold-foreground transition-opacity hover:opacity-90"
+          >
+            <FileDown className="h-5 w-5" /> Unduh katalog PDF
+          </a>
+        </div>
 
         <div ref={awalDaftar} className="mt-6" />
-        <div className="sticky top-0 z-20 -mx-5 bg-background px-5 pb-3 pt-3">
+        <div ref={bar} className="sticky top-0 z-20 -mx-5 bg-background px-5 pb-3 pt-3">
           <div className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <input
@@ -151,17 +205,23 @@ function Katalog() {
               </button>
             )}
           </div>
-          <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:flex-wrap lg:gap-1">
-            {[{ id: null, nama: "Semua" }, ...KELOMPOK].map((g) => {
-              const aktif = !mencari && kelompok === g.id;
+          <div
+            ref={deretan}
+            className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:gap-1"
+          >
+            {BAGIAN.map((g) => {
+              const kini = !mencari && aktif === g.id;
               return (
                 <button
-                  key={g.nama}
+                  key={g.id}
                   type="button"
-                  aria-pressed={aktif}
-                  onClick={() => pilihKelompok(g.id)}
-                  className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors lg:px-3 ${
-                    aktif
+                  aria-current={kini ? "true" : undefined}
+                  onClick={() => {
+                    setKataKunci("");
+                    keBagian(g.id);
+                  }}
+                  className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-semibold transition-colors lg:px-2.5 ${
+                    kini
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-border bg-card hover:border-primary"
                   }`}
@@ -173,19 +233,21 @@ function Katalog() {
           </div>
         </div>
 
-        {!mencari && !kelompok && (
-          <section className="mt-6" aria-labelledby="berfoto">
-            <h2 id="berfoto" className="font-serif text-2xl">
+        {!mencari && (
+          <section id={FOTO} className="mt-6 scroll-mt-40" aria-labelledby="judul-foto">
+            <h2 id="judul-foto" className="font-serif text-2xl">
               Intip dulu kuenya
             </h2>
-            <p className="mt-1 text-muted-foreground">Klik fotonya untuk memperbesar.</p>
+            <p className="mt-1 text-muted-foreground">
+              Klik fotonya, lalu geser untuk melihat yang lain.
+            </p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6 lg:grid-cols-4">
-              {KUE_BERFOTO.map((k) => (
+              {KUE_BERFOTO.map((k, i) => (
                 <li key={k.id} className="flex flex-col">
-                  <FotoKue
+                  <TombolFoto
                     kue={k}
                     className="aspect-square w-full rounded-xl"
-                    aksi={<AturJumlah kue={k} jumlah={pesanan[k.id] ?? 0} ubah={ubah} />}
+                    onClick={() => setGaleri({ daftar: KUE_BERFOTO, mulai: i })}
                   />
                   <div className="mt-3 font-semibold leading-snug">{k.nama}</div>
                   <div className="mb-2 mt-0.5 text-sm text-muted-foreground">
@@ -201,8 +263,13 @@ function Katalog() {
         )}
 
         {tampil.map((g) => (
-          <section key={g.id} className="mt-12" aria-labelledby={g.id}>
-            <h2 id={g.id} className="font-serif text-2xl">
+          <section
+            key={g.id}
+            id={g.id}
+            className="mt-12 scroll-mt-40"
+            aria-labelledby={`judul-${g.id}`}
+          >
+            <h2 id={`judul-${g.id}`} className="font-serif text-2xl">
               {g.nama}
             </h2>
             <ul className="mt-3 grid gap-x-12 lg:grid-cols-2">
@@ -212,10 +279,10 @@ function Katalog() {
                   className="flex min-h-[4.5rem] items-center gap-3 border-b border-border py-2.5"
                 >
                   {berfoto(k) && (
-                    <FotoKue
+                    <TombolFoto
                       kue={k}
                       className="h-14 w-14 rounded-lg"
-                      aksi={<AturJumlah kue={k} jumlah={pesanan[k.id] ?? 0} ubah={ubah} />}
+                      onClick={() => setGaleri({ daftar: [k], mulai: 0 })}
                     />
                   )}
                   <div className="min-w-0 flex-1">
@@ -268,114 +335,16 @@ function Katalog() {
             ))}
           </ul>
         </section>
-
-        <a
-          href={CATALOG_PDF_LINK}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
-        >
-          <FileText className="h-4 w-4" /> Unduh katalog PDF
-        </a>
       </main>
 
-      {ringkasan.jumlah > 0 ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(46,26,20,0.12)]">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
-            <div className="min-w-0">
-              <div className="text-lg font-bold leading-tight" aria-live="polite">
-                {formatRupiah(ringkasan.total)}
-              </div>
-              <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                {ringkasan.jumlah} kue
-                <button
-                  type="button"
-                  onClick={kosongkan}
-                  className="-my-2 px-2 py-2 underline underline-offset-4 hover:text-primary"
-                >
-                  Kosongkan
-                </button>
-              </div>
-            </div>
-            <a
-              href={waLink(pesanWa(ringkasan))}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-whatsapp px-5 font-semibold text-whatsapp-foreground sm:px-7"
-            >
-              <WhatsAppIcon className="h-5 w-5" />
-              <span>
-                Pesan<span className="hidden sm:inline"> via WhatsApp</span>
-              </span>
-            </a>
-          </div>
-        </div>
-      ) : (
-        <a
-          href={WA_LINK}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Tanya via WhatsApp"
-          className="fixed bottom-5 right-5 z-30 inline-flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-xl"
-        >
-          <WhatsAppIcon className="h-7 w-7" />
-        </a>
-      )}
-    </div>
-  );
-}
-
-function AturJumlah({
-  kue,
-  jumlah,
-  ubah,
-}: {
-  kue: Kue;
-  jumlah: number;
-  ubah: (id: string, jumlah: number) => void;
-}) {
-  // Teks sementara saat mengetik, supaya kolom boleh kosong sebelum angka baru diisi.
-  const [ketikan, setKetikan] = useState<string | null>(null);
-  const terbuka = jumlah > 0 || ketikan !== null;
-  const tombol =
-    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors";
-
-  return (
-    <div className="flex shrink-0 items-center">
-      {terbuka && (
-        <>
-          <button
-            type="button"
-            onClick={() => ubah(kue.id, jumlah - 1)}
-            aria-label={`Kurangi ${kue.nama}`}
-            className={`${tombol} border border-border bg-card hover:border-primary`}
-          >
-            <Minus className="h-4 w-4" />
-          </button>
-          <input
-            type="text"
-            inputMode="numeric"
-            value={ketikan ?? jumlah}
-            aria-label={`Jumlah ${kue.nama}`}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) => {
-              const angka = e.target.value.replace(/\D/g, "").slice(0, 4);
-              setKetikan(angka);
-              ubah(kue.id, Number(angka));
-            }}
-            onBlur={() => setKetikan(null)}
-            className="h-11 w-14 bg-transparent text-center text-base font-semibold tabular-nums outline-none focus:underline focus:decoration-primary focus:decoration-2 focus:underline-offset-4"
-          />
-        </>
-      )}
-      <button
-        type="button"
-        onClick={() => ubah(kue.id, jumlah + 1)}
-        aria-label={`Tambah ${kue.nama}`}
-        className={`${tombol} bg-primary text-primary-foreground hover:bg-primary/90`}
-      >
-        <Plus className="h-4 w-4" />
-      </button>
+      <PopupFoto
+        daftar={galeri?.daftar ?? []}
+        mulai={galeri?.mulai ?? null}
+        tutup={() => setGaleri(null)}
+        aksi={atur}
+      />
+      <RincianPesanan pesanan={pesanan} ubah={ubah} kosongkan={kosongkan} />
+      {!adaPesanan && <WaMengambang />}
     </div>
   );
 }
