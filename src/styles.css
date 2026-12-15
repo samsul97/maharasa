@@ -50,7 +50,7 @@
   --maroon: oklch(0.45 0.16 18); /* #9E1B2F */
   --gold: oklch(0.76 0.14 80); /* #E0A92E */
   --gold-foreground: oklch(0.22 0.03 40);
-  --whatsapp: oklch(0.65 0.16 150); /* WhatsApp green */
+  --whatsapp: oklch(0.53 0.14 150); /* hijau WhatsApp, digelapkan agar teks putih terbaca */
   --whatsapp-foreground: oklch(1 0 0);
 
   --background: var(--cream);

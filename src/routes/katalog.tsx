@@ -2,9 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, FileText, Minus, Plus, Search, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import logo from "@/assets/maharasa-alfa99.png";
+import logo from "@/assets/maharasa-alfa99.webp";
+import { FotoKue, Harga } from "@/components/foto-kue";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { KATALOG, KELOMPOK, type KelompokId, type Kue } from "@/data/katalog";
+import { berfoto, KATALOG, KELOMPOK, type KelompokId, type Kue } from "@/data/katalog";
 import { CATALOG_PDF_LINK, pesanKonsultasi, WA_LINK, waLink } from "@/lib/kontak";
 import {
   bacaPesanan,
@@ -15,29 +16,24 @@ import {
   pesanWa,
   ringkas,
 } from "@/lib/pesanan";
+import { DATA_KATALOG, jsonLd, seoHalaman } from "@/lib/situs";
 
 export const Route = createFileRoute("/katalog")({
   head: () => ({
-    meta: [
-      { title: "Katalog Kue & Harga — Maharasa by Alfa 99" },
-      {
-        name: "description",
-        content:
-          "Daftar kue tradisional Maharasa lengkap dengan harga. Pilih kue dan jumlahnya, lalu pesan lewat WhatsApp.",
-      },
-      { property: "og:title", content: "Katalog Kue & Harga — Maharasa by Alfa 99" },
-      {
-        property: "og:description",
-        content: "Pilih kue dan jumlahnya, lalu pesan lewat WhatsApp.",
-      },
-    ],
+    ...seoHalaman({
+      path: "/katalog",
+      judul: "Katalog & Harga Kue Basah di Tangerang | Maharasa",
+      deskripsi:
+        "Daftar harga kue basah Maharasa: lemper, risol, dadar gulung, bolu, lapis, puding, dan lainnya. Mulai Rp 1.500. Pilih jumlahnya, pesan lewat WhatsApp.",
+    }),
+    scripts: [jsonLd(DATA_KATALOG)],
   }),
   component: Katalog,
 });
 
 const KUNCI_SIMPAN = "maharasa-pesanan";
 const LAYANAN = ["Catering", "Snack Box", "Kue Tampah Nusantara", "Tumpeng Nusantara"];
-const KUE_BERFOTO = KATALOG.filter((k) => k.foto);
+const KUE_BERFOTO = KATALOG.filter(berfoto);
 
 /** Pesanan disimpan di browser supaya tidak hilang saat halaman dimuat ulang. */
 function usePesanan() {
@@ -108,7 +104,13 @@ function Katalog() {
     <div className="min-h-screen bg-background text-foreground">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:pt-7">
         <Link to="/" aria-label="Maharasa, kembali ke beranda">
-          <img src={logo} alt="Maharasa by Alfa 99" className="h-12 w-auto" />
+          <img
+            src={logo}
+            alt="Maharasa by Alfa 99"
+            width={320}
+            height={266}
+            className="h-16 w-auto sm:h-20"
+          />
         </Link>
         <Link
           to="/"
@@ -121,8 +123,7 @@ function Katalog() {
       <main className={`mx-auto max-w-6xl px-5 pt-8 ${ringkasan.jumlah ? "pb-36" : "pb-20"}`}>
         <h1 className="font-serif text-4xl sm:text-5xl">Katalog Kue</h1>
         <p className="mt-3 max-w-xl text-muted-foreground">
-          Pilih kue dan jumlahnya, lalu kirim pesanan lewat WhatsApp. Ketersediaan dan ongkir kami
-          konfirmasi di chat.
+          Pilih kue dan jumlahnya, lalu kirim ke WhatsApp. Stok dan ongkirnya kami kabari di chat.
         </p>
 
         <div ref={awalDaftar} className="mt-6" />
@@ -177,16 +178,14 @@ function Katalog() {
             <h2 id="berfoto" className="font-serif text-2xl">
               Intip dulu kuenya
             </h2>
+            <p className="mt-1 text-muted-foreground">Klik fotonya untuk memperbesar.</p>
             <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6 lg:grid-cols-4">
               {KUE_BERFOTO.map((k) => (
                 <li key={k.id} className="flex flex-col">
-                  <img
-                    src={k.foto}
-                    alt={k.nama}
-                    loading="lazy"
-                    width={480}
-                    height={480}
-                    className="aspect-square w-full rounded-xl object-cover"
+                  <FotoKue
+                    kue={k}
+                    className="aspect-square w-full rounded-xl"
+                    aksi={<AturJumlah kue={k} jumlah={pesanan[k.id] ?? 0} ubah={ubah} />}
                   />
                   <div className="mt-3 font-semibold leading-snug">{k.nama}</div>
                   <div className="mb-2 mt-0.5 text-sm text-muted-foreground">
@@ -212,14 +211,11 @@ function Katalog() {
                   key={k.id}
                   className="flex min-h-[4.5rem] items-center gap-3 border-b border-border py-2.5"
                 >
-                  {k.foto && (
-                    <img
-                      src={k.foto}
-                      alt=""
-                      loading="lazy"
-                      width={48}
-                      height={48}
-                      className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                  {berfoto(k) && (
+                    <FotoKue
+                      kue={k}
+                      className="h-14 w-14 rounded-lg"
+                      aksi={<AturJumlah kue={k} jumlah={pesanan[k.id] ?? 0} ubah={ubah} />}
                     />
                   )}
                   <div className="min-w-0 flex-1">
@@ -239,7 +235,7 @@ function Katalog() {
           <div className="py-16 text-center">
             <p className="text-lg font-semibold">“{kataKunci.trim()}” belum ada di daftar</p>
             <p className="mt-2 text-muted-foreground">
-              Coba kata lain, atau tanya kami. Mungkin bisa dibuatkan.
+              Coba kata lain, atau tanyakan langsung ke kami.
             </p>
             <a
               href={waLink(`Halo Maharasa, apakah ada ${kataKunci.trim()}?`)}
@@ -255,7 +251,7 @@ function Katalog() {
         <section className="mt-16 rounded-2xl bg-espresso px-6 py-8 text-cream sm:px-10">
           <h2 className="font-serif text-2xl text-cream">Pesan untuk acara?</h2>
           <p className="mt-2 max-w-xl text-cream/80">
-            Ceritakan tanggal, jumlah orang, dan budgetnya. Kami bantu pilihkan isinya.
+            Kirim tanggal, jumlah orang, dan budgetnya. Kami bantu susun menunya.
           </p>
           <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {LAYANAN.map((l) => (
@@ -279,7 +275,7 @@ function Katalog() {
           rel="noreferrer"
           className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
         >
-          <FileText className="h-4 w-4" /> Buka daftar harga versi PDF
+          <FileText className="h-4 w-4" /> Unduh katalog PDF
         </a>
       </main>
 
@@ -326,15 +322,6 @@ function Katalog() {
         </a>
       )}
     </div>
-  );
-}
-
-function Harga({ kue }: { kue: Kue }) {
-  return (
-    <>
-      {formatRupiah(kue.harga)}
-      {kue.satuan && ` / ${kue.satuan}`}
-    </>
   );
 }
 

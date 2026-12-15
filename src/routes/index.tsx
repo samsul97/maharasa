@@ -4,7 +4,6 @@ import {
   BookOpen,
   Star,
   Cake,
-  CalendarDays,
   Utensils,
   Package,
   Flower2,
@@ -14,34 +13,30 @@ import {
   Instagram,
 } from "lucide-react";
 
+import { FotoKue, Harga } from "@/components/foto-kue";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { pesanKonsultasi, WA_LINK, WA_PHONE_DISPLAY, waLink } from "@/lib/kontak";
-import logo from "@/assets/maharasa-alfa99.png";
+import { berfoto, KATALOG } from "@/data/katalog";
+import {
+  INSTAGRAM_LINK,
+  MAPS_LINK,
+  pesanKonsultasi,
+  WA_LINK,
+  WA_PHONE_DISPLAY,
+  waLink,
+} from "@/lib/kontak";
+import { ALAMAT, DATA_TOKO, jsonLd, seoHalaman } from "@/lib/situs";
+import logo from "@/assets/maharasa-alfa99.webp";
 import heroImg from "@/assets/hero-kue.jpg";
-import bugisMandi from "@/assets/bugis-mandi.jpg";
-import kueCincin from "@/assets/kue-cincin.jpg";
-import pieSusu from "@/assets/pie-susu.jpg";
-import dadarGulung from "@/assets/dadar-gulung.jpg";
-import bugisKetan from "@/assets/bugis-ketan-hitam.jpg";
-import talamUbi from "@/assets/talam-ubi.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Maharasa by Alfa 99 — Kue Tradisional, Fresh Everyday" },
-      {
-        name: "description",
-        content:
-          "Maharasa by Alfa 99 — kue tradisional Nusantara dengan 200+ varian, fresh setiap hari. Melayani retail & catering event. Pesan via WhatsApp.",
-      },
-      { property: "og:title", content: "Maharasa by Alfa 99 — Kue Tradisional, Fresh Everyday" },
-      {
-        property: "og:description",
-        content:
-          "200+ varian kue nusantara, dibuat fresh setiap hari. Rating 4.9 dari ribuan pelanggan.",
-      },
-      { property: "og:type", content: "website" },
-    ],
+    ...seoHalaman({
+      path: "/",
+      judul: "Kue Tradisional, Snack Box & Tumpeng di Tangerang | Maharasa",
+      deskripsi:
+        "Toko kue tradisional di Modernland, Tangerang. 200+ pilihan kue dibuat fresh setiap hari, mulai Rp 1.500. Terima snack box, kue tampah, tumpeng, dan catering.",
+    }),
+    scripts: [jsonLd(DATA_TOKO)],
   }),
   component: Landing,
 });
@@ -49,8 +44,6 @@ export const Route = createFileRoute("/")({
 const GOFOOD_LINK =
   "https://gofood.co.id/jakarta/restaurant/alfa-99-modernland-hartono-raya-dfeef8d1-bede-47c5-814d-0e5cbdf158bd";
 const GRABFOOD_LINK = "https://r.grab.com/g/2-1-6-CZEWLNBJE8M2HA";
-const MAPS_LINK = "https://maps.app.goo.gl/rQXTLXFBsGU6dDyz5";
-const INSTAGRAM_LINK = "https://www.instagram.com/maharasaalfa99/";
 const SHOPEEFOOD_LINK =
   "https://shopee.co.id/universal-link/now-food/shop/37235?deep_and_deferred=1&shareChannel=whatsapp";
 
@@ -79,28 +72,39 @@ function ShopeeIcon({ className }: { className?: string }) {
 }
 
 const services = [
-  { icon: Utensils, title: "Catering", desc: "Hidangan tradisional untuk berbagai acara" },
-  { icon: Package, title: "Snack Box", desc: "Paket snack box untuk event & meeting" },
+  {
+    icon: Utensils,
+    title: "Catering",
+    desc: "Masakan tradisional untuk acara keluarga dan kantor",
+  },
+  {
+    icon: Package,
+    title: "Snack Box",
+    desc: "Kue dan camilan dalam kotak untuk rapat, seminar, atau pengajian",
+  },
   {
     icon: Flower2,
     title: "Kue Tampah Nusantara",
-    desc: "Aneka kue dalam tampah, cocok untuk hantaran",
+    desc: "Aneka kue ditata di tampah, untuk hantaran atau suguhan tamu",
   },
   {
     icon: Mountain,
     title: "Tumpeng Nusantara",
-    desc: "Hidangan tumpeng untuk perayaan & syukuran",
+    desc: "Nasi tumpeng dengan lauknya untuk syukuran dan ulang tahun",
   },
 ];
 
-const menu = [
-  { name: "Bugis Mandi", price: "Rp 2.500", img: bugisMandi },
-  { name: "Kue Cincin", price: "Rp 2.500", img: kueCincin },
-  { name: "Pie Susu", price: "Rp 3.000", img: pieSusu },
-  { name: "Dadar Gulung", price: "Rp 2.000", img: dadarGulung },
-  { name: "Bugis Ketan Hitam", price: "Rp 2.000", img: bugisKetan },
-  { name: "Talam Ubi", price: "Rp 2.500", img: talamUbi },
+const KUE_PILIHAN = [
+  "dadar-gulung",
+  "kueku-kecil",
+  "nagasari-pisang",
+  "gemblong-asli-bogor",
+  "bika-ambon-bulat",
+  "singkong-thailand",
 ];
+const menu = KATALOG.filter(berfoto)
+  .filter((k) => KUE_PILIHAN.includes(k.id))
+  .sort((a, b) => KUE_PILIHAN.indexOf(a.id) - KUE_PILIHAN.indexOf(b.id));
 
 const orderChannels = [
   {
@@ -126,7 +130,13 @@ function Landing() {
       <section className="relative overflow-hidden bg-grain">
         <header className="mx-auto flex max-w-6xl items-center justify-between px-5 pt-5 sm:pt-7">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Maharasa by Alfa 99" className="h-10 w-auto sm:h-12" />
+            <img
+              src={logo}
+              alt="Maharasa by Alfa 99"
+              width={320}
+              height={266}
+              className="h-16 w-auto sm:h-24"
+            />
           </div>
           <a
             href={WA_LINK}
@@ -140,17 +150,12 @@ function Landing() {
 
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-10 sm:pb-24 sm:pt-14 lg:grid-cols-2 lg:gap-12">
           <div className="animate-fade-up">
-            <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium tracking-wide text-primary uppercase">
-              <Cake className="h-3.5 w-3.5" /> Delicious Cake & Excellent Taste
-            </span>
-            <h1 className="mt-5 text-balance font-serif text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
-              Kue Tradisional,
-              <br />
-              <em className="not-italic text-primary">Fresh Everyday</em>
+            <h1 className="text-balance font-serif text-4xl leading-[1.05] sm:text-5xl lg:text-6xl">
+              Kue tradisional di Tangerang, <span className="text-primary">fresh setiap hari</span>
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:text-lg">
-              Lebih dari <strong className="text-foreground">200+ varian kue nusantara</strong>,
-              dibuat fresh setiap hari. Melayani kebutuhan retail hingga catering event & korporat.
+              Lemper, dadar gulung, risol, bolu, dan 200+ pilihan lainnya. Untuk camilan di rumah,
+              arisan, sampai acara kantor.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <a
@@ -160,14 +165,14 @@ function Landing() {
                 className="group inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-4 text-base font-semibold text-whatsapp-foreground shadow-lg shadow-whatsapp/30 transition hover:-translate-y-0.5 hover:shadow-xl"
               >
                 <WhatsAppIcon className="h-5 w-5" />
-                Pesan via WhatsApp
+                Pesan lewat WhatsApp
               </a>
               <Link
                 to="/katalog"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-95"
               >
                 <BookOpen className="h-5 w-5" />
-                Lihat Katalog
+                Lihat kue & harga
               </Link>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
@@ -197,7 +202,7 @@ function Landing() {
                   <Star key={i} className="h-4 w-4 fill-gold text-gold" />
                 ))}
               </div>
-              <span>4.9 dari ribuan pelanggan</span>
+              <span>4.9 dari 7.000+ ulasan</span>
             </div>
           </div>
 
@@ -217,8 +222,8 @@ function Landing() {
                 <Cake className="h-5 w-5" />
               </div>
               <div className="text-sm">
-                <div className="font-semibold">200+ Varian</div>
-                <div className="text-muted-foreground">Fresh setiap hari</div>
+                <div className="font-semibold">Mulai Rp 1.500</div>
+                <div className="text-muted-foreground">per buah</div>
               </div>
             </div>
           </div>
@@ -231,8 +236,8 @@ function Landing() {
           {[
             { k: "4.9★", v: "7K+ ulasan" },
             { k: "9K+", v: "transaksi di GrabFood" },
-            { k: "200+", v: "varian kue" },
-            { k: "Sejak 2019", v: "dipercaya pelanggan" },
+            { k: "200+", v: "pilihan kue" },
+            { k: "Sejak 2019", v: "melayani pelanggan" },
           ].map((s) => (
             <div key={s.k}>
               <div className="font-serif text-2xl text-gold sm:text-4xl">{s.k}</div>
@@ -245,27 +250,19 @@ function Landing() {
       {/* TENTANG */}
       <section id="tentang" className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Tentang Kami
-          </span>
           <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
-            Cita rasa Nusantara, dibuat dengan sepenuh hati
+            Toko kue Nusantara dari Modernland, Tangerang
           </h2>
         </div>
         <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
           <p>
-            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri sejak{" "}
-            <strong className="text-foreground">23 Maret 2019</strong>, bergerak di bidang food &
-            beverage dengan fokus pada makanan tradisional Nusantara — mulai dari aneka kue
-            nusantara hingga hidangan berat. Pada 2024, brand kami resmi dipatenkan menjadi{" "}
-            <em>Maharasa by Alfa 99</em> sebagai komitmen menghadirkan kualitas terbaik di setiap
-            produk.
+            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
+            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
+            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
           </p>
           <p>
-            Dengan lebih dari <strong className="text-foreground">200 varian</strong> dan rating{" "}
-            <strong className="text-foreground">4.9 dari ribuan pelanggan</strong>, kami melayani
-            kebutuhan harian hingga acara spesial — baik pelanggan personal maupun kebutuhan event
-            dan korporat. <em className="text-primary">Delicious cake & excellent taste.</em>
+            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
+            menyiapkan pesanan untuk kantor dan acara keluarga.
           </p>
         </div>
       </section>
@@ -274,10 +271,10 @@ function Landing() {
       <section id="layanan" className="bg-white/60">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
           <div className="text-center">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Layanan Kami
-            </span>
-            <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Untuk setiap momen spesial</h2>
+            <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Pesan untuk acara</h2>
+            <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
+              Kirim tanggal, jumlah orang, dan budgetnya lewat WhatsApp. Kami bantu susun menunya.
+            </p>
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {services.map(({ icon: Icon, title, desc }) => (
@@ -294,7 +291,7 @@ function Landing() {
                 <h3 className="mt-4 font-serif text-xl">{title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
                 <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
-                  <WhatsAppIcon className="h-4 w-4" /> Konsultasi
+                  <WhatsAppIcon className="h-4 w-4" /> Tanya menu & harga
                 </span>
               </a>
             ))}
@@ -305,49 +302,37 @@ function Landing() {
       {/* MENU UNGGULAN */}
       <section id="menu" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <div className="flex flex-col items-center text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Menu Unggulan
-          </span>
-          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Best seller favorit pelanggan</h2>
+          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Kue pilihan Maharasa</h2>
           <p className="mt-3 max-w-lg text-muted-foreground">
-            Pilihan kue paling dicari, dibuat fresh setiap pagi.
+            Dibuat fresh setiap hari. Klik fotonya untuk memperbesar.
           </p>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
           {menu.map((m) => (
             <article
-              key={m.name}
-              className="group overflow-hidden rounded-2xl border border-border bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
+              key={m.id}
+              className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
             >
-              <div className="relative aspect-square overflow-hidden">
-                <img
-                  src={m.img}
-                  alt={m.name}
-                  loading="lazy"
-                  width={768}
-                  height={768}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2 p-4 sm:p-5">
-                <h3 className="font-serif text-base sm:text-lg">{m.name}</h3>
+              <FotoKue
+                kue={m}
+                className="aspect-square w-full"
+                aksi={
+                  <Link
+                    to="/katalog"
+                    className="inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground"
+                  >
+                    Pesan di katalog
+                  </Link>
+                }
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5">
+                <h3 className="font-serif text-base sm:text-lg">{m.nama}</h3>
                 <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:text-sm">
-                  {m.price}
+                  <Harga kue={m} />
                 </span>
               </div>
             </article>
           ))}
-        </div>
-        <div className="mt-10 text-center">
-          <a
-            href={WA_LINK}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-whatsapp px-6 py-3.5 text-sm font-semibold text-whatsapp-foreground shadow-lg shadow-whatsapp/30 transition hover:-translate-y-0.5"
-          >
-            <WhatsAppIcon className="h-4 w-4" />
-            Pesan Sekarang
-          </a>
         </div>
       </section>
 
@@ -358,21 +343,18 @@ function Landing() {
           <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-primary/30 blur-3xl" />
           <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-gold">
-                Katalog Lengkap
-              </span>
               <h2 className="mt-3 font-serif text-3xl text-cream sm:text-4xl">
-                Cari kue favoritmu
+                {KATALOG.length} kue, lengkap dengan harganya
               </h2>
               <p className="mt-3 text-cream/70">
-                Lihat harga, pilih jumlahnya, lalu kirim pesanan lewat WhatsApp.
+                Pilih kue dan jumlahnya. Rincian pesanannya langsung tersusun di WhatsApp.
               </p>
             </div>
             <Link
               to="/katalog"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-lg transition hover:-translate-y-0.5"
             >
-              <BookOpen className="h-5 w-5" /> Buka Katalog
+              <BookOpen className="h-5 w-5" /> Pilih kue sekarang
             </Link>
           </div>
         </div>
@@ -381,12 +363,10 @@ function Landing() {
       {/* CARA PESAN */}
       <section id="pesan" className="mx-auto max-w-6xl px-5 pb-20 sm:pb-28">
         <div className="text-center">
-          <span className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Cara Pesan
-          </span>
-          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Pesan Sekarang Lewat</h2>
+          <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Mau pesan lewat mana?</h2>
           <p className="mt-3 text-muted-foreground">
-            Pilih channel favoritmu — kami siap melayani.
+            Untuk pesanan banyak atau acara, pakai WhatsApp. Untuk beli eceran dan diantar, pakai
+            GrabFood, GoFood, atau ShopeeFood.
           </p>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -410,21 +390,21 @@ function Landing() {
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <h3 className="font-serif text-2xl text-cream">Maharasa by Alfa 99</h3>
-            <p className="mt-2 text-sm text-gold">Kue Tradisional, Fresh Everyday</p>
+            <p className="mt-2 text-sm text-gold">Kue tradisional, fresh setiap hari</p>
             <p className="mt-4 text-sm text-cream/70">
-              Delicious cake & excellent taste — sejak 2019.
+              Delicious cake & excellent taste, sejak 2019.
             </p>
           </div>
           <div className="space-y-3 text-sm text-cream/80">
             <div className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-4 w-4 text-gold" />
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
               <a
                 href={MAPS_LINK}
                 target="_blank"
                 rel="noreferrer"
                 className="transition hover:text-gold"
               >
-                Alfa 99 Modernland, Hartono Raya
+                {ALAMAT}
               </a>
             </div>
             <div className="flex items-start gap-3">
@@ -444,7 +424,7 @@ function Landing() {
             </div>
           </div>
           <div>
-            <div className="text-sm font-semibold text-cream">Ikuti Kami</div>
+            <div className="text-sm font-semibold text-cream">Hubungi kami</div>
             <div className="mt-3 flex items-center gap-3">
               <a
                 href={INSTAGRAM_LINK}
@@ -469,7 +449,7 @@ function Landing() {
         </div>
         <div className="border-t border-cream/10">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 py-5 text-xs text-cream/50 sm:flex-row">
-            <div>© {new Date().getFullYear()} Maharasa by Alfa 99. All rights reserved.</div>
+            <div>© {new Date().getFullYear()} Maharasa by Alfa 99.</div>
             <div>maharasa.co</div>
           </div>
         </div>
@@ -488,6 +468,3 @@ function Landing() {
     </main>
   );
 }
-
-// Suppress unused import warning if any icons reserved for future
-void CalendarDays;

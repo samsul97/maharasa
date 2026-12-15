@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "pdf": "node scripts/katalog-pdf.mjs",
     "test": "node --test src/lib/pesanan.test.ts",
     "format": "prettier --write ."
   },

@@ -30,6 +30,12 @@ export type Kue = {
   foto?: string;
 };
 
+export type KueBerfoto = Kue & { foto: string };
+
+export function berfoto(k: Kue): k is KueBerfoto {
+  return Boolean(k.foto);
+}
+
 // Harga disalin dari PDF "Daftar Menu" Maharasa. Untuk menambah foto, simpan berkas
 // persegi di src/assets/katalog lalu isi kolom `foto`.
 export const KATALOG: Kue[] = [
