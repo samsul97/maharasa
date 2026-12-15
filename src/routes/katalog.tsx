@@ -81,8 +81,14 @@ function Katalog() {
   useEffect(() => {
     if (saringanTerakhir.current === saringan) return;
     saringanTerakhir.current = saringan;
-    const atas = awalDaftar.current?.getBoundingClientRect().top ?? 0;
-    if (atas < 0) window.scrollTo({ top: window.scrollY + atas, behavior: "instant" });
+    const keAwal = () => {
+      const atas = awalDaftar.current?.getBoundingClientRect().top ?? 0;
+      if (atas < 0) window.scrollTo({ top: window.scrollY + atas, behavior: "instant" });
+    };
+    keAwal();
+    // Ulangi sekali: animasi gulir yang masih berjalan bisa menimpa posisi di atas.
+    const tunda = window.setTimeout(keAwal, 120);
+    return () => window.clearTimeout(tunda);
   }, [saringan]);
 
   const ringkasan = ringkas(pesanan, KATALOG);
