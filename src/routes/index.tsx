@@ -29,11 +29,8 @@ import {
   waLink,
 } from "@/lib/kontak";
 import { ALAMAT, DATA_TOKO, JAM_BUKA, jsonLd, seoHalaman } from "@/lib/situs";
-import bikaAmbon from "@/assets/katalog/bika-ambon.jpg";
-import kueku from "@/assets/katalog/kueku.jpg";
-import nagasari from "@/assets/katalog/nagasari.jpg";
-import brownies from "@/assets/hero/brownies.jpg";
-import dadarGulung from "@/assets/hero/dadar-gulung.jpg";
+
+import heroImg from "@/assets/hero-kue.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -84,8 +81,6 @@ const KUE_PILIHAN = [
   "gemblong-asli-bogor",
   "bika-ambon-bulat",
   "singkong-thailand",
-  "serabi-solo",
-  "smoke-beef-mayo-spesial",
 ];
 const menu = KATALOG.filter(berfoto)
   .filter((k) => KUE_PILIHAN.includes(k.id))
@@ -98,7 +93,14 @@ const orderChannels = [
     href: WA_LINK,
     color: "bg-whatsapp text-whatsapp-foreground",
   },
-  { name: "GrabFood", Icon: GrabIcon, href: GRABFOOD_LINK, color: "bg-[#00B14F] text-white" },
+  {
+    name: "GrabFood",
+    Icon: GrabIcon,
+    href: GRABFOOD_LINK,
+    color: "bg-[#00B14F] text-white",
+    // Logonya berupa tulisan lebar, jadi perlu lebih besar supaya seimbang.
+    ukuran: "h-16 w-16",
+  },
   { name: "GoFood", Icon: GojekIcon, href: GOFOOD_LINK, color: "bg-[#E53935] text-white" },
   {
     name: "ShopeeFood",
@@ -106,13 +108,6 @@ const orderChannels = [
     href: SHOPEEFOOD_LINK,
     color: "bg-[#EE4D2D] text-white",
   },
-];
-
-const HERO_KECIL = [
-  { foto: kueku, nama: "Kueku" },
-  { foto: bikaAmbon, nama: "Bika ambon" },
-  { foto: nagasari, nama: "Nagasari" },
-  { foto: brownies, nama: "Brownies" },
 ];
 
 function Landing() {
@@ -182,36 +177,26 @@ function Landing() {
             </div>
           </div>
 
-          {/* Susunan kue dalam kotak, memakai foto dari Maharasa */}
-          <div className="grid animate-fade-up grid-cols-3 gap-2 rounded-3xl bg-card p-2 shadow-xl shadow-primary/10 sm:gap-3 sm:p-3">
-            <img
-              src={dadarGulung}
-              alt="Dadar gulung warna-warni dalam kotak"
-              width={720}
-              height={720}
-              fetchPriority="high"
-              className="col-span-2 row-span-2 aspect-square h-full w-full rounded-2xl object-cover"
-            />
-            {HERO_KECIL.map((k) => (
+          <div className="relative animate-fade-up">
+            <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-primary/15 via-gold/20 to-transparent blur-2xl" />
+            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
               <img
-                key={k.nama}
-                src={k.foto}
-                alt={k.nama}
-                width={480}
-                height={480}
-                className="aspect-square w-full rounded-2xl object-cover"
+                src={heroImg}
+                alt="Aneka kue tradisional Maharasa"
+                width={1280}
+                height={1280}
+                className="aspect-square w-full object-cover"
               />
-            ))}
-            <Link
-              to="/katalog"
-              className="flex aspect-square flex-col justify-end rounded-2xl bg-primary p-3 text-primary-foreground transition-colors hover:bg-primary/90 sm:p-4"
-            >
-              <span className="text-xs sm:text-sm">Mulai</span>
-              <span className="whitespace-nowrap font-serif text-lg leading-tight sm:text-2xl">
-                Rp 1.500
-              </span>
-              <span className="text-xs sm:text-sm">per buah</span>
-            </Link>
+            </div>
+            <div className="absolute -bottom-4 left-4 hidden rounded-2xl border border-border bg-card px-4 py-3 shadow-xl sm:flex sm:items-center sm:gap-3">
+              <div className="rounded-full bg-primary/10 p-2 text-primary">
+                <Cake className="h-5 w-5" />
+              </div>
+              <div className="text-sm">
+                <div className="font-semibold">Mulai Rp 1.500</div>
+                <div className="text-muted-foreground">per buah</div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -233,6 +218,58 @@ function Landing() {
         </div>
       </section>
 
+      {/* TENTANG */}
+      <section id="tentang" className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
+        <div className="text-center">
+          <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
+            Toko kue Nusantara dari Modernland, Tangerang
+          </h2>
+        </div>
+        <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+          <p>
+            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
+            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
+            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
+          </p>
+          <p>
+            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
+            menyiapkan pesanan untuk kantor dan acara keluarga.
+          </p>
+        </div>
+      </section>
+
+      {/* LAYANAN */}
+      <section id="acara" className="bg-white/60">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
+          <div className="text-center">
+            <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Pesan untuk acara</h2>
+            <p className="mx-auto mt-3 max-w-lg text-balance text-muted-foreground">
+              Kirim tanggal, jumlah orang, dan budgetnya lewat WhatsApp. Kami bantu susun menunya.
+            </p>
+          </div>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map(({ icon: Icon, title, desc }) => (
+              <a
+                key={title}
+                href={waLink(pesanKonsultasi(title))}
+                target="_blank"
+                rel="noreferrer"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
+              >
+                <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                  <Icon className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-serif text-xl">{title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                  <WhatsAppIcon className="h-4 w-4" /> Tanya menu & harga
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* MENU UNGGULAN */}
       <section id="menu" className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
         <div className="flex flex-col items-center text-center">
@@ -241,18 +278,18 @@ function Landing() {
             Dibuat fresh setiap hari. Klik fotonya, lalu geser untuk melihat yang lain.
           </p>
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3">
           {menu.map((m, i) => (
             <article
               key={m.id}
               className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm"
             >
               <TombolFoto kue={m} className="aspect-square w-full" onClick={() => setGaleri(i)} />
-              <div className="p-4">
-                <h3 className="font-serif text-base leading-snug sm:text-lg">{m.nama}</h3>
-                <div className="mt-1 font-semibold text-primary">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-4 sm:p-5">
+                <h3 className="font-serif text-base sm:text-lg">{m.nama}</h3>
+                <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary sm:text-sm">
                   <Harga kue={m} />
-                </div>
+                </span>
               </div>
             </article>
           ))}
@@ -306,58 +343,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* LAYANAN */}
-      <section id="acara" className="bg-white/60">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-24">
-          <div className="text-center">
-            <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Pesan untuk acara</h2>
-            <p className="mx-auto mt-3 max-w-lg text-balance text-muted-foreground">
-              Kirim tanggal, jumlah orang, dan budgetnya lewat WhatsApp. Kami bantu susun menunya.
-            </p>
-          </div>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map(({ icon: Icon, title, desc }) => (
-              <a
-                key={title}
-                href={waLink(pesanKonsultasi(title))}
-                target="_blank"
-                rel="noreferrer"
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
-              >
-                <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <h3 className="mt-4 font-serif text-xl">{title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
-                  <WhatsAppIcon className="h-4 w-4" /> Tanya menu & harga
-                </span>
-              </a>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* TENTANG */}
-      <section id="tentang" className="mx-auto max-w-4xl px-5 py-16 sm:py-24">
-        <div className="text-center">
-          <h2 className="mt-3 text-balance font-serif text-3xl sm:text-4xl">
-            Toko kue Nusantara dari Modernland, Tangerang
-          </h2>
-        </div>
-        <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
-          <p>
-            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
-            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
-            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
-          </p>
-          <p>
-            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
-            menyiapkan pesanan untuk kantor dan acara keluarga.
-          </p>
-        </div>
-      </section>
-
       {/* CARA PESAN */}
       <section id="pesan" className="mx-auto max-w-6xl scroll-mt-6 px-5 pb-20 sm:pb-28">
         <div className="text-center">
@@ -368,7 +353,7 @@ function Landing() {
           </p>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {orderChannels.map(({ name, Icon, href, color }) => (
+          {orderChannels.map(({ name, Icon, href, color, ukuran = "h-10 w-10" }) => (
             <a
               key={name}
               href={href}
@@ -376,7 +361,9 @@ function Landing() {
               rel="noreferrer"
               className={`group flex flex-col items-center justify-center gap-3 rounded-2xl ${color} px-4 py-8 font-semibold shadow-md transition hover:-translate-y-1 hover:shadow-xl`}
             >
-              <Icon className="h-10 w-10 transition group-hover:scale-110" />
+              <span className="flex h-10 items-center">
+                <Icon className={`${ukuran} transition group-hover:scale-110`} />
+              </span>
               <span>{name}</span>
             </a>
           ))}

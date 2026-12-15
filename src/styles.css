@@ -1,8 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "@fontsource-variable/fraunces/opsz.css";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/gelasio";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -38,8 +37,9 @@
   --color-cream: var(--cream);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-foreground: var(--whatsapp-foreground);
-  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
-  --font-sans: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Gelasio berbentuk sama dengan Georgia, untuk HP Android yang tidak punya Georgia. */
+  --font-serif: Georgia, "Gelasio Variable", serif;
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
