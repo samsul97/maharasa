@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   MessageCircle,
   BookOpen,
@@ -14,7 +14,9 @@ import {
   Instagram,
 } from "lucide-react";
 
-import logo from "@/assets/maharasa_alfa99.jpeg";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { pesanKonsultasi, WA_LINK, WA_PHONE_DISPLAY, waLink } from "@/lib/kontak";
+import logo from "@/assets/maharasa-alfa99.png";
 import heroImg from "@/assets/hero-kue.jpg";
 import bugisMandi from "@/assets/bugis-mandi.jpg";
 import kueCincin from "@/assets/kue-cincin.jpg";
@@ -36,7 +38,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "200+ varian kue nusantara, dibuat fresh setiap hari. Rating 4.8 dari ribuan pelanggan.",
+          "200+ varian kue nusantara, dibuat fresh setiap hari. Rating 4.9 dari ribuan pelanggan.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -44,10 +46,6 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const WA_PHONE_DISPLAY = "+62 812-1277-4735";
-const WA_LINK = "https://wa.me/6281212774735";
-const CATALOG_LINK =
-  "https://drive.google.com/file/d/1aIiTUEFP1A7JDLJbzlLJmSuMFbW4WThE/view?usp=sharing";
 const GOFOOD_LINK =
   "https://gofood.co.id/jakarta/restaurant/alfa-99-modernland-hartono-raya-dfeef8d1-bede-47c5-814d-0e5cbdf158bd";
 const GRABFOOD_LINK = "https://r.grab.com/g/2-1-6-CZEWLNBJE8M2HA";
@@ -55,14 +53,6 @@ const MAPS_LINK = "https://maps.app.goo.gl/rQXTLXFBsGU6dDyz5";
 const INSTAGRAM_LINK = "https://www.instagram.com/maharasaalfa99/";
 const SHOPEEFOOD_LINK =
   "https://shopee.co.id/universal-link/now-food/shop/37235?deep_and_deferred=1&shareChannel=whatsapp";
-
-function WhatsAppIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M.057 24l1.687-6.163a11.867 11.867 0 0 1-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 0 1 8.413 3.488 11.82 11.82 0 0 1 3.48 8.414c-.003 6.554-5.338 11.89-11.893 11.89a11.9 11.9 0 0 1-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 0 0 1.51 5.26l-.999 3.648 3.978-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.29.173-1.414z" />
-    </svg>
-  );
-}
 
 function GrabIcon({ className }: { className?: string }) {
   return (
@@ -172,15 +162,13 @@ function Landing() {
                 <WhatsAppIcon className="h-5 w-5" />
                 Pesan via WhatsApp
               </a>
-              <a
-                href={CATALOG_LINK}
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                to="/katalog"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-95"
               >
                 <BookOpen className="h-5 w-5" />
                 Lihat Katalog
-              </a>
+              </Link>
             </div>
             <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
               <a
@@ -209,7 +197,7 @@ function Landing() {
                   <Star key={i} className="h-4 w-4 fill-gold text-gold" />
                 ))}
               </div>
-              <span>4.8 dari ribuan pelanggan</span>
+              <span>4.9 dari ribuan pelanggan</span>
             </div>
           </div>
 
@@ -239,9 +227,10 @@ function Landing() {
 
       {/* TRUST BAR */}
       <section className="bg-espresso text-cream">
-        <div className="mx-auto grid max-w-6xl grid-cols-3 gap-4 px-5 py-8 text-center sm:py-10">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-7 px-5 py-8 text-center sm:grid-cols-4 sm:py-10">
           {[
-            { k: "4.8★", v: "7K+ ulasan" },
+            { k: "4.9★", v: "7K+ ulasan" },
+            { k: "9K+", v: "transaksi di GrabFood" },
             { k: "200+", v: "varian kue" },
             { k: "Sejak 2019", v: "dipercaya pelanggan" },
           ].map((s) => (
@@ -274,7 +263,7 @@ function Landing() {
           </p>
           <p>
             Dengan lebih dari <strong className="text-foreground">200 varian</strong> dan rating{" "}
-            <strong className="text-foreground">4.8 dari ribuan pelanggan</strong>, kami melayani
+            <strong className="text-foreground">4.9 dari ribuan pelanggan</strong>, kami melayani
             kebutuhan harian hingga acara spesial — baik pelanggan personal maupun kebutuhan event
             dan korporat. <em className="text-primary">Delicious cake & excellent taste.</em>
           </p>
@@ -292,16 +281,22 @@ function Landing() {
           </div>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {services.map(({ icon: Icon, title, desc }) => (
-              <div
+              <a
                 key={title}
-                className="group relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
+                href={waLink(pesanKonsultasi(title))}
+                target="_blank"
+                rel="noreferrer"
+                className="group relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl"
               >
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
+                <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="h-6 w-6" />
                 </div>
                 <h3 className="mt-4 font-serif text-xl">{title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
-              </div>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold text-primary">
+                  <WhatsAppIcon className="h-4 w-4" /> Konsultasi
+                </span>
+              </a>
             ))}
           </div>
         </div>
@@ -367,18 +362,18 @@ function Landing() {
                 Katalog Lengkap
               </span>
               <h2 className="mt-3 font-serif text-3xl text-cream sm:text-4xl">
-                Lihat 200+ Pilihan Kue
+                Cari kue favoritmu
               </h2>
-              <p className="mt-3 text-cream/70">Katalog lengkap dalam PDF — gratis diunduh.</p>
+              <p className="mt-3 text-cream/70">
+                Lihat harga, pilih jumlahnya, lalu kirim pesanan lewat WhatsApp.
+              </p>
             </div>
-            <a
-              href={CATALOG_LINK}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/katalog"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-gold px-6 py-4 text-base font-semibold text-gold-foreground shadow-lg transition hover:-translate-y-0.5"
             >
               <BookOpen className="h-5 w-5" /> Buka Katalog
-            </a>
+            </Link>
           </div>
         </div>
       </section>
