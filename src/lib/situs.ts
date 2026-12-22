@@ -52,6 +52,7 @@ export const DATA_TOKO = {
       image: `${SITE_URL}/og-image.jpg`,
       telephone: WA_PHONE_DISPLAY,
       foundingDate: "2019-03-23",
+      founder: { "@type": "Person", name: "Aldi Faisal" },
       priceRange: "Rp 1.500 - Rp 17.000",
       currenciesAccepted: "IDR",
       address: {

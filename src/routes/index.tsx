@@ -30,6 +30,7 @@ import {
 } from "@/lib/kontak";
 import { ALAMAT, DATA_TOKO, JAM_BUKA, jsonLd, seoHalaman } from "@/lib/situs";
 
+import fotoPendiri from "@/assets/aldi-faisal.jpg";
 import heroImg from "@/assets/hero-kue.jpg";
 
 export const Route = createFileRoute("/")({
@@ -225,15 +226,35 @@ function Landing() {
             Toko kue Nusantara dari Modernland, Tangerang
           </h2>
         </div>
-        <div className="mt-8 space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <figure className="mx-auto mt-10 flex max-w-2xl flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:gap-7 sm:text-left">
+          <img
+            src={fotoPendiri}
+            alt="Aldi Faisal"
+            width={320}
+            height={320}
+            loading="lazy"
+            className="h-28 w-28 shrink-0 rounded-full object-cover ring-4 ring-gold/40 sm:h-32 sm:w-32"
+          />
+          <div>
+            <blockquote className="text-balance font-serif text-xl leading-snug text-foreground sm:text-2xl">
+              “Kami ingin kue tradisional yang biasa dibeli di pasar tetap ada setiap pagi, dengan
+              rasa yang sama dari hari ke hari.”
+            </blockquote>
+            <figcaption className="mt-3 text-sm text-muted-foreground">
+              <strong className="text-foreground">Aldi Faisal</strong>, pendiri Maharasa by Alfa 99
+            </figcaption>
+          </div>
+        </figure>
+        <div className="mx-auto mt-10 max-w-3xl space-y-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
           <p>
-            <strong className="text-foreground">Maharasa by Alfa 99</strong> berdiri pada 23 Maret
-            2019. Kami membuat kue tradisional Nusantara, juga hidangan seperti tumpeng dan
-            catering. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai merek.
+            Aldi Faisal mendirikan <strong className="text-foreground">Maharasa by Alfa 99</strong>{" "}
+            pada 23 Maret 2019. Setiap hari kami membuat kue tradisional Nusantara, juga tumpeng dan
+            catering untuk acara. Pada 2024, nama Maharasa by Alfa 99 resmi kami daftarkan sebagai
+            merek.
           </p>
           <p>
-            Setiap hari kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus
-            menyiapkan pesanan untuk kantor dan acara keluarga.
+            Kami melayani pembeli di toko dan lewat aplikasi pesan antar, sekaligus menyiapkan
+            pesanan untuk kantor dan acara keluarga.
           </p>
         </div>
       </section>
