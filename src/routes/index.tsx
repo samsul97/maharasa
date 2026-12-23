@@ -31,7 +31,6 @@ import {
 import { ALAMAT, DATA_TOKO, JAM_BUKA, jsonLd, seoHalaman } from "@/lib/situs";
 
 import fotoPendiri from "@/assets/aldi-faisal.jpg";
-import heroImg from "@/assets/hero-kue.jpg";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -83,10 +82,16 @@ const KUE_PILIHAN = [
   "bika-ambon-bulat",
   "singkong-thailand",
 ];
+const KUE_HERO = ["dadar-gulung", "kueku-kecil", "bika-ambon-bulat", "martabak-lumpia"];
+const fotoHero = KUE_HERO.map((id) => KATALOG.filter(berfoto).find((k) => k.id === id)).filter(
+  (k) => k !== undefined,
+);
+
 const menu = KATALOG.filter(berfoto)
   .filter((k) => KUE_PILIHAN.includes(k.id))
   .sort((a, b) => KUE_PILIHAN.indexOf(a.id) - KUE_PILIHAN.indexOf(b.id));
 
+// Warna merek digelapkan sedikit supaya tulisan putih terbaca (kontras minimal 4,5:1).
 const orderChannels = [
   {
     name: "WhatsApp",
@@ -98,16 +103,16 @@ const orderChannels = [
     name: "GrabFood",
     Icon: GrabIcon,
     href: GRABFOOD_LINK,
-    color: "bg-[#00B14F] text-white",
+    color: "bg-[#00803A] text-white",
     // Logonya berupa tulisan lebar, jadi perlu lebih besar supaya seimbang.
     ukuran: "h-16 w-16",
   },
-  { name: "GoFood", Icon: GojekIcon, href: GOFOOD_LINK, color: "bg-[#E53935] text-white" },
+  { name: "GoFood", Icon: GojekIcon, href: GOFOOD_LINK, color: "bg-[#D32F2F] text-white" },
   {
     name: "ShopeeFood",
     Icon: ShopeeIcon,
     href: SHOPEEFOOD_LINK,
-    color: "bg-[#EE4D2D] text-white",
+    color: "bg-[#D73211] text-white",
   },
 ];
 
@@ -180,14 +185,22 @@ function Landing() {
 
           <div className="relative animate-fade-up">
             <div className="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-tr from-primary/15 via-gold/20 to-transparent blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-border bg-card shadow-2xl shadow-primary/10">
-              <img
-                src={heroImg}
-                alt="Aneka kue tradisional Maharasa"
-                width={1280}
-                height={1280}
-                className="aspect-square w-full object-cover"
-              />
+            <div className="relative grid aspect-square grid-cols-2 gap-2 overflow-hidden rounded-[2rem] border border-border bg-card p-2 shadow-2xl shadow-primary/10">
+              {fotoHero.map((k, i) => (
+                <figure key={k.id} className="relative overflow-hidden rounded-[1.5rem]">
+                  <img
+                    src={k.foto}
+                    alt={k.nama}
+                    width={480}
+                    height={480}
+                    fetchPriority={i === 0 ? "high" : undefined}
+                    className="h-full w-full object-cover"
+                  />
+                  <figcaption className="absolute left-2 top-2 rounded-full bg-card/90 px-2.5 py-1 text-xs font-medium text-foreground shadow-sm backdrop-blur">
+                    {k.nama}
+                  </figcaption>
+                </figure>
+              ))}
             </div>
             <div className="absolute -bottom-4 left-4 hidden rounded-2xl border border-border bg-card px-4 py-3 shadow-xl sm:flex sm:items-center sm:gap-3">
               <div className="rounded-full bg-primary/10 p-2 text-primary">
