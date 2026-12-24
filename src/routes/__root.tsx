@@ -84,12 +84,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: NAMA_SITUS },
       { property: "og:type", content: "website" },
       { property: "og:locale", content: "id_ID" },
-      { property: "og:image", content: `${SITE_URL}/og-image.jpg` },
+      { property: "og:image", content: `${SITE_URL}/og-maharasa.jpg` },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Kue tradisional Maharasa by Alfa 99" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: `${SITE_URL}/og-image.jpg` },
+      { name: "twitter:image", content: `${SITE_URL}/og-maharasa.jpg` },
     ],
     links: [
       {
