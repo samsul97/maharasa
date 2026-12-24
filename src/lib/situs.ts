@@ -49,7 +49,7 @@ export const DATA_TOKO = {
       name: NAMA_SITUS,
       url: `${SITE_URL}/`,
       logo: `${SITE_URL}/icon-512.png`,
-      image: `${SITE_URL}/og-image.jpg`,
+      image: `${SITE_URL}/og-maharasa.jpg`,
       telephone: WA_PHONE_DISPLAY,
       foundingDate: "2019-03-23",
       founder: { "@type": "Person", name: "Aldi Faisal" },
